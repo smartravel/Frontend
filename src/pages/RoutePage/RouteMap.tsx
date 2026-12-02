@@ -11,7 +11,10 @@ type RouteMapDay = {
 }
 
 type MapPoint = {
-  item: ItineraryItem
+  item: ItineraryItem & {
+    lat: number
+    lng: number
+  }
   dayIndex: number
   itemNumber: number
   position: [number, number]
@@ -343,13 +346,14 @@ export function RouteMap({
         <Stack
           direction="row"
           spacing={0.75}
-          alignItems="center"
+
           sx={{
             position: 'absolute',
             zIndex: 500,
             top: 1.5,
             left: 1.5,
             pointerEvents: 'none',
+            alignItems: 'center',
           }}
         >
           <Chip
@@ -407,12 +411,20 @@ export function RouteMap({
         )}
       </Box>
 
-      <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap alignItems="center">
+      <Stack
+        direction="row"
+        spacing={2}
+        useFlexGap
+        sx={{
+          flexWrap: 'wrap',
+          alignItems: 'center',
+        }}
+      >
         {legendDays.map((day) => {
           const dayIndex = days.indexOf(day)
           const segment = segments.find((entry) => entry.date === day.date)
           return (
-            <Stack key={day.date} direction="row" spacing={0.75} alignItems="center">
+            <Stack key={day.date} direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
               <Box
                 sx={{
                   width: 12,

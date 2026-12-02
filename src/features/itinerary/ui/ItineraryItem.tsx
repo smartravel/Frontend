@@ -52,8 +52,6 @@ export function ItineraryItem({
     data: { type: 'itinerary-item', dayDate },
   })
 
-
-
   const badgeSx =
     dayIndex % 2 === 1
       ? { bgcolor: 'secondary.main', color: 'text.primary' }
@@ -129,11 +127,13 @@ export function ItineraryItem({
           direction="row"
           spacing={1.5}
           useFlexGap
-          flexWrap="wrap"
-          alignItems="center"
-          sx={{ pt: 0.5 }}
+          sx={{
+            pt: 0.5,
+            flexWrap: 'wrap',
+            alignItems: 'center',
+          }}
         >
-          <Stack direction="row" spacing={0.4} alignItems="center">
+          <Stack direction="row" spacing={0.4} sx={{ alignItems: 'center' }}>
             <StarRoundedIcon sx={{ fontSize: 16, color: '#F28F3B' }} />
             <Typography
               component="span"
@@ -145,7 +145,7 @@ export function ItineraryItem({
               · {ratingSummary?.ratings_count ?? 0} оценок участников
             </Typography>
           </Stack>
-          <Stack direction="row" spacing={0.1} alignItems="center">
+          <Stack direction="row" spacing={0.1} sx={{ alignItems: 'center' }}>
             <Typography component="span" sx={{ fontSize: 12, color: 'text.secondary', mr: 0.25 }}>
               Ваша оценка
             </Typography>
@@ -172,19 +172,18 @@ export function ItineraryItem({
               </Tooltip>
             ))}
           </Stack>
-            <Tooltip
-              title="Демонстрационный внешний рейтинг. После настройки Places API здесь будут реальные данные."
-              arrow
-            >
-              <Stack spacing={0.35} direction="row"  alignItems="center">
-                <StarRoundedIcon sx={{ fontSize: 15, color: '#F28F3B' }} />
-                <Typography component="span" sx={{ fontSize: 12, fontWeight: 700 }}>
-                </Typography>
-                <Typography component="span" sx={{ fontSize: 11, color: 'text.secondary' }}>
-                  демо · {ratingSummary?.google_rating_count?.toLocaleString('ru-RU') ?? 0} оценок
-                </Typography>
-              </Stack>
-            </Tooltip>
+          <Tooltip
+            title="Демонстрационный внешний рейтинг. После настройки Places API здесь будут реальные данные."
+            arrow
+          >
+            <Stack spacing={0.35} direction="row" sx={{ alignItems: 'center' }}>
+              <StarRoundedIcon sx={{ fontSize: 15, color: '#F28F3B' }} />
+              <Typography component="span" sx={{ fontSize: 12, fontWeight: 700 }}></Typography>
+              <Typography component="span" sx={{ fontSize: 11, color: 'text.secondary' }}>
+                демо · {ratingSummary?.google_rating_count?.toLocaleString('ru-RU') ?? 0} оценок
+              </Typography>
+            </Stack>
+          </Tooltip>
         </Stack>
       </Stack>
       <Stack direction="row" spacing={0} sx={{ flex: 'none' }}>

@@ -1,4 +1,5 @@
 import { setupWorker } from 'msw/browser'
+import { expenseHandlers } from './expenseHandlers'
 import { handlers } from './handlers'
 
-export const worker = setupWorker(...handlers)
+export const worker = setupWorker(...handlers, ...expenseHandlers)

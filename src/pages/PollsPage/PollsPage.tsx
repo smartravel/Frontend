@@ -256,7 +256,12 @@ export function PollsPage() {
                 value={question}
                 onChange={(event) => setQuestion(event.target.value)}
                 placeholder="Например, когда выезжаем?"
-                inputProps={{ maxLength: 120, 'aria-label': 'Вопрос опроса' }}
+                slotProps={{
+                  htmlInput: {
+                    maxLength: 120,
+                    'aria-label': 'Вопрос опроса',
+                  },
+                }}
                 size="small"
                 sx={{ '& .MuiOutlinedInput-root': { height: 48, borderRadius: '12px' } }}
               />
@@ -273,7 +278,12 @@ export function PollsPage() {
                     value={option}
                     onChange={(event) => changeOption(index, event.target.value)}
                     placeholder={`Вариант ${index + 1}`}
-                    inputProps={{ maxLength: 100, 'aria-label': `Вариант ${index + 1}` }}
+                    slotProps={{
+                      htmlInput: {
+                        maxLength: 100,
+                        'aria-label': `Вариант ${index + 1}`,
+                      },
+                    }}
                     size="small"
                     sx={{
                       minWidth: 0,

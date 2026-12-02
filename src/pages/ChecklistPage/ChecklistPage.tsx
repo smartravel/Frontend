@@ -281,7 +281,12 @@ export function ChecklistPage() {
                 value={newTitle}
                 onChange={(event) => setNewTitle(event.target.value)}
                 placeholder="Добавить вещь или задачу…"
-                inputProps={{ 'aria-label': 'Новая вещь или задача', maxLength: 120 }}
+                slotProps={{
+                  htmlInput: {
+                    'aria-label': 'Новая вещь или задача',
+                    maxLength: 120,
+                  },
+                }}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     height: 52,
@@ -506,7 +511,11 @@ export function ChecklistPage() {
               label="Название"
               value={editingTitle}
               onChange={(event) => setEditingTitle(event.target.value)}
-              inputProps={{ maxLength: 120 }}
+              slotProps={{
+                htmlInput: {
+                  maxLength: 120,
+                },
+              }}
               sx={{ mt: 1 }}
             />
           </DialogContent>

@@ -64,8 +64,10 @@ export function ChecklistItemRow({
         checked={item.is_checked}
         disabled={disabled}
         onChange={(event) => onToggle(item, event.target.checked)}
-        inputProps={{
-          'aria-label': `${item.is_checked ? 'Снять отметку' : 'Отметить выполненным'}: ${item.title}`,
+        slotProps={{
+          input: {
+            'aria-label': `${item.is_checked ? 'Снять отметку' : 'Отметить выполненным'}: ${item.title}`,
+          },
         }}
         sx={{ p: 0.25, color: '#AAB5C2', '&.Mui-checked': { color: 'primary.main' } }}
       />
