@@ -32,7 +32,7 @@ export function TripPage() {
 
   useEffect(() => {
     return subscribe((event) => {
-      if (event.entity !== 'member') return
+      if (event.entity !== 'member' && event.entity !== 'trip') return
       Promise.all([tripApi.getById(tripId), tripApi.getMembers(tripId)])
         .then(([trip, members]) => setState({ status: 'ready', trip, members }))
         .catch(() => {})
@@ -57,6 +57,12 @@ export function TripPage() {
       ignore = true
     }
   }, [tripId])
+
+  function handleTripUpdated(updatedTrip: Trip) {
+    setState((current) =>
+      current.status === 'ready' ? { ...current, trip: updatedTrip } : current,
+    )
+  }
 
   if (state.status === 'loading') {
     return (
@@ -97,7 +103,12 @@ export function TripPage() {
 
   return (
     <Stack spacing={3}>
-      <TripHeader trip={state.trip} members={state.members} socketStatus={socketStatus} />
+      <TripHeader
+        trip={state.trip}
+        members={state.members}
+        socketStatus={socketStatus}
+        onTripUpdated={handleTripUpdated}
+      />
       <Outlet context={context} />
     </Stack>
   )

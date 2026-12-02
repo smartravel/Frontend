@@ -1,5 +1,6 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined'
+import EditCalendarOutlinedIcon from '@mui/icons-material/EditCalendarOutlined'
 import LinkIcon from '@mui/icons-material/Link'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import {
@@ -18,11 +19,13 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { Link as RouterLink, useLocation } from 'react-router'
-import type { Member, Trip } from '../../entities/trip'
-import type { SocketStatus } from '../../shared/api'
+import { tripApi, type Member, type Trip, type UpdateTripDatesRequest } from '../../entities/trip'
+import { ApiError, type SocketStatus } from '../../shared/api'
 import { daysUntil, formatDateRange, pluralize } from '../../shared/lib/date'
 import { EmojiAvatar } from '../../shared/ui'
 import { MembersDialog } from './MembersDialog'
+import { TripDateEditDialog } from './TripDateEditDialog'
+import { TripPdfExportButton } from './TripPdfExportButton'
 
 const TABS = [
   { path: 'route', label: 'Маршрут' },
@@ -50,12 +53,21 @@ type TripHeaderProps = {
   trip: Trip
   members: Member[]
   socketStatus: SocketStatus
+  onTripUpdated: (trip: Trip) => void
 }
 
-export function TripHeader({ trip, members, socketStatus }: TripHeaderProps) {
+export function TripHeader({
+  trip,
+  members,
+  socketStatus,
+  onTripUpdated,
+}: TripHeaderProps) {
   const location = useLocation()
-  const [copied, setCopied] = useState(false)
+  const [snackbar, setSnackbar] = useState('')
   const [membersOpen, setMembersOpen] = useState(false)
+  const [dateDialogOpen, setDateDialogOpen] = useState(false)
+  const [dateSaving, setDateSaving] = useState(false)
+  const [dateError, setDateError] = useState('')
   const socketLabel = SOCKET_LABELS[socketStatus]
 
   const currentTab = location.pathname.split('/').at(-1)
@@ -63,8 +75,31 @@ export function TripHeader({ trip, members, socketStatus }: TripHeaderProps) {
 
   async function copyInviteLink() {
     if (!trip.invite_token) return
-    await navigator.clipboard.writeText(`${window.location.origin}/join/${trip.invite_token}`)
-    setCopied(true)
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/join/${trip.invite_token}`)
+      setSnackbar('Ссылка-приглашение скопирована. Не забудьте сообщить друзьям пароль')
+    } catch {
+      setSnackbar('Не удалось скопировать ссылку. Проверьте разрешение браузера')
+    }
+  }
+
+  async function saveTripDates(data: UpdateTripDatesRequest) {
+    setDateSaving(true)
+    setDateError('')
+    try {
+      const updatedTrip = await tripApi.updateDates(trip.id, data)
+      onTripUpdated(updatedTrip)
+      setDateDialogOpen(false)
+      setSnackbar('Даты поездки обновлены')
+    } catch (error) {
+      setDateError(
+        error instanceof ApiError
+          ? error.message
+          : 'Не удалось изменить даты поездки. Попробуйте ещё раз.',
+      )
+    } finally {
+      setDateSaving(false)
+    }
   }
 
   return (
@@ -134,7 +169,11 @@ export function TripHeader({ trip, members, socketStatus }: TripHeaderProps) {
             </Stack>
           </Stack>
 
-          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}
+          >
             <ButtonBase
               onClick={() => setMembersOpen(true)}
               aria-label={`Участники: ${trip.members_count}. Показать список`}
@@ -161,12 +200,30 @@ export function TripHeader({ trip, members, socketStatus }: TripHeaderProps) {
                 ))}
               </AvatarGroup>
             </ButtonBase>
+
+            <TripPdfExportButton trip={trip} members={members} />
+
+            {trip.my_role === 'organizer' && (
+              <Button
+                variant="outlined"
+                color="inherit"
+                startIcon={<EditCalendarOutlinedIcon />}
+                onClick={() => {
+                  setDateError('')
+                  setDateDialogOpen(true)
+                }}
+                sx={{ whiteSpace: 'nowrap' }}
+              >
+                Изменить даты
+              </Button>
+            )}
+
             {trip.invite_token && (
               <Button
                 variant="outlined"
                 color="inherit"
                 startIcon={<LinkIcon />}
-                onClick={copyInviteLink}
+                onClick={() => void copyInviteLink()}
               >
                 Пригласить
               </Button>
@@ -194,11 +251,20 @@ export function TripHeader({ trip, members, socketStatus }: TripHeaderProps) {
 
       <MembersDialog open={membersOpen} onClose={() => setMembersOpen(false)} members={members} />
 
+      <TripDateEditDialog
+        open={dateDialogOpen}
+        trip={trip}
+        saving={dateSaving}
+        error={dateError}
+        onClose={() => setDateDialogOpen(false)}
+        onSubmit={(data) => void saveTripDates(data)}
+      />
+
       <Snackbar
-        open={copied}
-        autoHideDuration={3000}
-        onClose={() => setCopied(false)}
-        message="Ссылка-приглашение скопирована. Не забудьте сообщить друзьям пароль"
+        open={Boolean(snackbar)}
+        autoHideDuration={3500}
+        onClose={() => setSnackbar('')}
+        message={snackbar}
       />
     </Paper>
   )

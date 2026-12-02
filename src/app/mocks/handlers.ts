@@ -58,7 +58,7 @@ const tripSocket = ws.link(`${wsOrigin}${API_URL}/ws/trips/:tripId`)
 type SocketClient = { send: (data: string) => void }
 const rooms = new Map<string, Set<SocketClient>>()
 
-function notifyTrip(tripId: string, event: { type: string; entity: string; data: unknown }) {
+export function notifyTrip(tripId: string, event: { type: string; entity: string; data: unknown }) {
   rooms.get(tripId)?.forEach((client) => client.send(JSON.stringify(event)))
 }
 

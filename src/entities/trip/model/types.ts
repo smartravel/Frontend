@@ -49,3 +49,8 @@ export type CreateTripRequest = {
   cover_theme: CoverTheme
   password: string
 }
+
+export type UpdateTripDatesRequest = {
+  start_date: string
+  end_date: string
+}

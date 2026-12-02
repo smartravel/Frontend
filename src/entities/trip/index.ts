@@ -9,6 +9,7 @@ export type {
   Trip,
   TripListItem,
   TripRole,
+  UpdateTripDatesRequest,
 } from './model/types'
 export { useTripContext, type TripContext } from './model/context'
 export { useTripSocket } from './model/useTripSocket'

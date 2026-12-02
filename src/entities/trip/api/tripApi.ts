@@ -6,6 +6,7 @@ import type {
   StatusTrip,
   Trip,
   TripListItem,
+  UpdateTripDatesRequest,
 } from '../model/types'
 
 export const tripApi = {
@@ -15,4 +16,6 @@ export const tripApi = {
   getMembers: (tripId: string) => api.get<Member[]>(`/trips/${tripId}/members`),
   create: (data: CreateTripRequest) => api.post<Trip>('/trips', data),
   join: (data: JoinTripRequest) => api.post<Trip>('/trips/join', data),
+  updateDates: (tripId: string, data: UpdateTripDatesRequest) =>
+    api.patch<Trip>(`/trips/${tripId}`, data),
 }
