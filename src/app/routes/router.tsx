@@ -3,11 +3,11 @@ import { Layout } from '../../widgets/Layout'
 import { LoginPage } from '../../pages/LoginPage'
 import { TripsPage } from '../../pages/TripsPage'
 import { TripPage } from '../../pages/TripPage'
-import { TripSectionPage } from '../../pages/TripSectionPage'
 import { RoutePage } from '../../pages/RoutePage'
 import { ChecklistPage } from '../../pages/ChecklistPage'
 import { PollsPage } from '../../pages/PollsPage'
 import { ExpensesPage } from '../../pages/ExpensesPage'
+import { DatesPage } from '../../pages/DatesPage'
 import { JoinTripPage } from '../../pages/JoinTripPage'
 import { NotFoundPage } from '../../pages/NotFoundPage'
 import { RegisterPage } from '../../pages/RegisterPage'
@@ -41,7 +41,7 @@ export const router = createBrowserRouter([
               { path: 'checklist', element: <ChecklistPage /> },
               { path: 'polls', element: <PollsPage /> },
               { path: 'expenses', element: <ExpensesPage /> },
-              { path: 'dates', element: <TripSectionPage title="Даты" /> },
+              { path: 'dates', element: <DatesPage /> },
             ],
           },
         ],
