@@ -1,8 +1,8 @@
-import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined'
-import { Box, Button, IconButton, Stack } from '@mui/material'
+import { Box, Button, Stack } from '@mui/material'
 import { Link as RouterLink } from 'react-router'
 import { useSession } from '../../entities/user'
 import { Logo } from '../../shared/ui'
+import { NotificationBell } from './NotificationBell'
 import { UserMenu } from './UserMenu'
 
 export function Header() {
@@ -26,12 +26,7 @@ export function Header() {
       <Logo />
       {user ? (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-          <IconButton
-            aria-label="Уведомления"
-            sx={{ border: 1, borderColor: 'divider', borderRadius: '12px', width: 44, height: 44 }}
-          >
-            <NotificationsNoneOutlinedIcon />
-          </IconButton>
+          <NotificationBell />
           <UserMenu user={user} />
         </Stack>
       ) : (
