@@ -9,9 +9,27 @@ import type {
   UpdateTripDatesRequest,
 } from '../model/types'
 
+type ApiTripListItem = Omit<TripListItem, 'members_preview'> & {
+  members: Array<{
+    user_id: string
+    nickname: string
+    avatar_emoji: string | null
+  }>
+}
+
 export const tripApi = {
   getList: (status?: StatusTrip) =>
-    api.get<TripListItem[]>(status ? `/trips?status=${status}` : '/trips'),
+  api
+    .get<{ items: ApiTripListItem[] }>(status ? `/trips?status=${status}` : '/trips')
+    .then(({ items }): TripListItem[] =>
+      items.map(({ members, ...trip }) => ({
+        ...trip,
+        members_preview: members.map((member) => ({
+          ...member,
+          avatar_emoji: member.avatar_emoji ?? '🦊',
+        })),
+      })),
+    ),
   getById: (tripId: string) => api.get<Trip>(`/trips/${tripId}`),
   getMembers: (tripId: string) => api.get<Member[]>(`/trips/${tripId}/members`),
   create: (data: CreateTripRequest) => api.post<Trip>('/trips', data),
