@@ -10,13 +10,15 @@ function pickBackground(emoji: string) {
 }
 
 type EmojiAvatarProps = {
-  emoji: string
+  emoji: string | null
   size?: keyof typeof SIZES
   label?: string
 }
 
-export function EmojiAvatar({ emoji, size = 'md', label }: EmojiAvatarProps) {
+export function EmojiAvatar({ emoji: rawEmoji, size = 'md', label }: EmojiAvatarProps) {
+  const emoji = rawEmoji ?? '🦊'
   const px = SIZES[size]
+
   return (
     <Box
       component="span"
