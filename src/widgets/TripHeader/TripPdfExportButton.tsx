@@ -382,24 +382,6 @@ export function TripPdfExportButton({ trip, members }: TripPdfExportButtonProps)
   const [error, setError] = useState('')
 
   async function handleExport() {
-    const printWindow = window.open('', '_blank')
-    if (!printWindow) {
-      setError('Разрешите всплывающие окна для SmartTravel и повторите экспорт.')
-      return
-    }
-
-    printWindow.document.open()
-    printWindow.document.write(`
-      <!doctype html>
-      <html lang="ru">
-        <head><meta charset="utf-8"><title>Подготовка PDF</title></head>
-        <body style="font:16px Arial,sans-serif;padding:32px;color:#1B2433">
-          Подготавливаем PDF поездки «${escapeHtml(trip.title)}»…
-        </body>
-      </html>
-    `)
-    printWindow.document.close()
-
     setExporting(true)
     setError('')
 
@@ -424,18 +406,30 @@ export function TripPdfExportButton({ trip, members }: TripPdfExportButtonProps)
         currentUserName: currentUser?.nickname ?? 'Участник',
       })
 
-      if (printWindow.closed) return
-      printWindow.document.open()
-      printWindow.document.write(html)
-      printWindow.document.close()
+      const { default: html2pdf } = await import('html2pdf.js')
 
-      window.setTimeout(() => {
-        if (printWindow.closed) return
-        printWindow.focus()
-        printWindow.print()
-      }, 400)
+      const parsed = new DOMParser().parseFromString(html, 'text/html')
+      const pdfContent = document.createElement('div')
+      pdfContent.className = 'smarttravel-pdf'
+
+      const style = document.createElement('style')
+      const templateCss = parsed.querySelector('style')?.textContent ?? ''
+      style.textContent = templateCss
+        .split('@media screen')[0]
+        .replace(/\bbody\s*\{/g, '.smarttravel-pdf {')
+
+      pdfContent.append(style, ...Array.from(parsed.body.childNodes))
+
+      await html2pdf()
+        .set({
+          filename: 'smarttravel-trip.pdf',
+          margin: [15, 14, 16, 14],
+          html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        })
+        .from(pdfContent)
+        .save()
     } catch {
-      if (!printWindow.closed) printWindow.close()
       setError('Не удалось подготовить документ. Проверьте соединение и попробуйте ещё раз.')
     } finally {
       setExporting(false)
